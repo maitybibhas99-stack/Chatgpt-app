@@ -20,7 +20,11 @@ jobs:
         run: |
           mkdir -p /tmp/proj
           unzip -q ChatGPT_Android_Project_v4*.zip -d /tmp/proj
-          ls /tmp/proj
+      - name: Fix JVM target
+        run: |
+          F=$(find /tmp/proj -path '*app/build.gradle.kts' | head -1)
+          sed -i 's/buildFeatures { compose = true }/buildFeatures { compose = true }\n    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }\n    kotlinOptions { jvmTarget = "17" }/' "$F"
+          cat "$F" | head -25
       - name: Build debug APK
         run: |
           DIR=$(dirname "$(find /tmp/proj -name settings.gradle.kts | head -1)")
