@@ -16,17 +16,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - name: Unzip project
+      - name: Unzip latest project
         run: |
+          ZIP=$(ls ChatGPT_Android_Project_v*.zip | sort -V | tail -1)
+          echo "Using $ZIP"
           mkdir -p /tmp/proj
-          unzip -q ChatGPT_Android_Project_v4*.zip -d /tmp/proj
-      - name: Fix JVM target
-        run: |
-          F=$(find /tmp/proj -path '*app/build.gradle.kts' | head -1)
-          sed -i 's/buildFeatures { compose = true }/buildFeatures { compose = true }\n    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }\n    kotlinOptions { jvmTarget = "17" }/' "$F"
-      - name: Update Gemini model
-        run: |
-          grep -rl "gemini-2.5-flash" /tmp/proj --include=*.kt | xargs sed -i 's/gemini-2.5-flash/gemini-3.8-flash/g'
+          unzip -q "$ZIP" -d /tmp/proj
       - name: Build debug APK
         run: |
           DIR=$(dirname "$(find /tmp/proj -name settings.gradle.kts | head -1)")
