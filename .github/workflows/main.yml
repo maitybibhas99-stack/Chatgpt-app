@@ -16,13 +16,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+      - name: Unzip project
+        run: |
+          mkdir -p /tmp/proj
+          unzip -q ChatGPT_Android_Project_v4*.zip -d /tmp/proj
+          ls /tmp/proj
       - name: Build debug APK
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle.kts -not -path '*/node_modules/*' | head -1)")
-          echo "Project dir: $DIR"
+          DIR=$(dirname "$(find /tmp/proj -name settings.gradle.kts | head -1)")
           cd "$DIR"
           gradle :app:assembleDebug --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
         with:
           name: ChatGPT-debug-apk
-          path: "**/app-debug.apk"
+          path: out/app-debug.apk
