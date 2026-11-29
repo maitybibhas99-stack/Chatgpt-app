@@ -24,7 +24,9 @@ jobs:
         run: |
           F=$(find /tmp/proj -path '*app/build.gradle.kts' | head -1)
           sed -i 's/buildFeatures { compose = true }/buildFeatures { compose = true }\n    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }\n    kotlinOptions { jvmTarget = "17" }/' "$F"
-          cat "$F" | head -25
+      - name: Update Gemini model
+        run: |
+          grep -rl "gemini-2.5-flash" /tmp/proj --include=*.kt | xargs sed -i 's/gemini-2.5-flash/gemini-3.8-flash/g'
       - name: Build debug APK
         run: |
           DIR=$(dirname "$(find /tmp/proj -name settings.gradle.kts | head -1)")
